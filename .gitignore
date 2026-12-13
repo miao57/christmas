@@ -1,0 +1,6 @@
+*.bak*
+*.part
+.env
+.dev.vars
+_export.tar
+*.mp4
