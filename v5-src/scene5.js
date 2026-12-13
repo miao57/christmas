@@ -41,7 +41,9 @@ const laneX = (z) => PLAZA.x + (z - PLAZA.z) * 0.12 + Math.sin(z * 0.16 + 0.6) *
 // ---- v5: quality tiers (phone smooth first). 2 desktop full · 1 phone · 0 low-end phone. ?q=0|1|2 forces one. ----------
 const QS = new URLSearchParams(location.search);
 const MOBILE = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || Math.min(innerWidth, innerHeight) < 600;
-const LOWEND = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
+// iOS Safari reports 4 cores and hides the memory, so a modern iPhone looked like a low-end phone: on iOS judge by screen size instead (iPhone 6/7/8/SE are the small ones)
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const LOWEND = IOS ? Math.max(screen.width, screen.height) < 812 : ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3);
 const TIER = QS.has('q') ? Math.max(0, Math.min(2, +QS.get('q'))) : (MOBILE ? (LOWEND ? 0 : 1) : 2);
 const TQ = [
   { prCap: 1.0, res: 0.65, samples: 0, taps: 8,  maxBlur: 5,  ao: 0,   edge: 0,   map: 1024, snow: 50,  soft: 0.18 },
@@ -49,9 +51,9 @@ const TQ = [
   { prCap: 2.0, res: 0,    samples: 4, taps: 40, maxBlur: 12, ao: 1.2, edge: 0.3, map: 2048, snow: 160, soft: 0.26 },
 ][TIER];
 // recent iPhones (A14+ era: iOS device, 3x screen, 6+ GB hint is hidden on iOS so use the screen size) get a sharper render and a higher auto-downgrade floor; older phones and Android keep their tier
-const HIFI = TIER === 1 && /iPhone/.test(navigator.userAgent) && (devicePixelRatio || 1) >= 3 && Math.max(screen.width, screen.height) >= 812 && !QS.has('q');
+const HIFI = TIER === 1 && IOS && !QS.has('q');
 QUALITY.minScale = HIFI ? 0.7 : 0.55;
-if (HIFI) TQ.prCap = 2.25;
+if (HIFI) { TQ.prCap = 2.25; TQ.res = 1.0; }
 QUALITY.pitchMin = 0; QUALITY.prCap = TQ.prCap; QUALITY.res = TQ.res; QUALITY.speed = +QS.get('speed') || 1.05;
 POSTQ.samples = TQ.samples;
 const HX = laneX(41), HZ = 41;                          // where the walker starts (bottom of the frame)
@@ -386,9 +388,9 @@ const pineOutline = (w, h) => { const p = [[w * 0.06, 0], [w * 0.06, h * 0.12]];
 
 // small pieces drawn as layered collages (every fill = one cut layer)
 const K = {
-  lamp: () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#2c2a34'); D.rect(g, -0.06, 0, 0.12, 2.6); D.rect(g, -0.22, 0, 0.44, 0.16, 0.04); D.rect(g, -0.26, 2.5, 0.52, 0.1); D.poly(g, [[-0.3, 3.12], [0, 3.42], [0.3, 3.12]]);
+  lamp: () => { const [pts, paint] = P2.drawnPiece((g, ink) => { g.fillStyle = ink('#2c2a34'); D.rect(g, -0.06, 0, 0.12, 2.6); D.rect(g, -0.22, 0, 0.44, 0.16, 0.04); D.rect(g, -0.26, 2.5, 0.52, 0.1); D.poly(g, [[-0.3, 3.12], [0, 3.42], [0.3, 3.12]]);
     g.fillStyle = ink('#ffd98a'); D.rect(g, -0.2, 2.6, 0.4, 0.56, 0.04); g.fillStyle = ink('#2c2a34'); D.rect(g, -0.025, 2.6, 0.05, 0.56); g.fillStyle = ink('#f5f7fc'); D.ell(g, 0, 3.4, 0.24, 0.07);
-    g.fillStyle = ink('#2f5b3a'); D.ell(g, 0, 2.4, 0.3, 0.1); g.fillStyle = ink(C.red); D.ell(g, 0.12, 2.36, 0.06, 0.06); }, { w: 0.8, h: 3.5, name: 'lamp' }),
+    g.fillStyle = ink('#2f5b3a'); D.ell(g, 0, 2.4, 0.3, 0.1); g.fillStyle = ink(C.red); D.ell(g, 0.12, 2.36, 0.06, 0.06); }, { w: 0.8, h: 3.5, name: 'lamp' }); return [pts, (P) => { paint(P); P.glow((g) => { D.rect(g, -0.2, 2.6, 0.4, 0.56, 0.04); }); }]; },
   snowman: () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#f6f7fb'); D.ell(g, 0, 0.5, 0.55, 0.5); D.ell(g, 0, 1.25, 0.4, 0.37); D.ell(g, 0, 1.85, 0.28, 0.27);
     g.fillStyle = ink(C.red); D.rect(g, -0.32, 1.52, 0.64, 0.13, 0.05); D.rect(g, 0.12, 1.2, 0.12, 0.38, 0.04);
     g.fillStyle = ink('#24222c'); D.rect(g, -0.3, 2.06, 0.6, 0.08); D.rect(g, -0.2, 2.1, 0.4, 0.38, 0.03); g.fillStyle = ink(C.red, 'print'); g.fillRect(-0.2, 2.14, 0.4, 0.07);
@@ -483,7 +485,8 @@ for (const [x, z, coat, hat, scarf, s] of [[-3.5, -6.2, '#3f5f8a', C.red, '#f3e6
 popup(...K.stall('#b8443a'), { x: -9, z: -11, yaw: 0.7, scale: 1.3 }); { const s = popup(...K.stall('#2f6a5a'), { x: 9.2, z: -10, yaw: -0.7, scale: 1.3 }); lit(s.group, 9.2, -10, NF); }
 const LAMPS = [];
 const lampsAt = [[-4, -4], [4.2, -4.5], [-3.6, 4], [4.4, 4.4], [-5.6, 12], [5.8, 13], [-7, -18], [7, -18.5], [-5.4, 20], [6.2, 21], [-5.2, 29], [5.8, 30]];
-for (const [x, z] of lampsAt) { const l = popup(...K.lamp(), { x, z, scale: 1.25 }); const la = [x, 3.9, z + 0.3, 0.9, 10]; la.it = lit(l.group, x, z); LAMPS.push(la); }
+// the two lamps of a pair (left / right of the lane) light together: judge the stage by the pair's middle, not by each lamp (z = 20 vs 21 straddled a stage line and left the left one dark)
+lampsAt.forEach(([x, z], i) => { const l = popup(...K.lamp(), { x, z, scale: 1.25 }); const la = [x, 3.9, z + 0.3, 0.9, 10]; la.it = lit(l.group, x, z, needOf((lampsAt[i ^ 1][1] + z) / 2)); LAMPS.push(la); });
 const POOLN = [2, 3, 5][TIER]; for (let i = 0; i < POOLN; i++) H.lamp(...LAMPS[i]);
 // garlands of warm bulbs strung between lamp pairs across the lane and over the plaza
 {
@@ -564,7 +567,7 @@ H.setHero(walker, { turn: 'yaw', step: 1.35, surface: () => 'path',
   stride: (walked, gait) => { const n = walker.pivot.children[0]; if (n) { n.position.y = Math.abs(Math.sin(walked * 2.3)) * 0.2 * gait; n.rotation.z = Math.sin(walked * 2.3) * 0.045 * gait; } } });
 // keep to the lane unless the player steers clearly off it
 H.assist = (x, z, ix, iz) => { const dx = laneX(z) - x, e = Math.abs(dx) - 1.2; return e > 0 ? [ix + Math.sign(dx) * Math.min(1, e * 0.5) * 0.9, iz] : [ix, iz]; };
-window.__v5 = { H, TIER, QUALITY };
+window.__v5 = { H, TIER, QUALITY, lampN: LAMPS.map((l) => [l[0], l[2], l.it.n]) };
 
 // loading veil + hint (paper-coloured, one handwritten style; the debug box only shows with ?bg=1)
 {
@@ -581,13 +584,15 @@ window.__v5 = { H, TIER, QUALITY };
 }
 // auto-degrade: slow frames while walking -> lower the pixel ratio a notch (up to three times)
 {
-  let acc = 0, n = 0, cuts = 0, warm = 0;
+  let acc = 0, n = 0, cuts = 0, ups = 0, warm = 0;
   H.onStep((t, dt) => {
+    if (window.__v5mode) { acc = 0; n = 0; return; }   // throttled frames (reader open / standing still) must not look like a slow device
     if (!H.isMoved || !H.isMoved()) return;
     if ((warm += dt) < 2.5) return;
     acc += dt; n++;
     if (acc > 3) { const avg = acc / n; acc = 0; n = 0;
-      if (avg > 0.040 && cuts < 3) { cuts++; QUALITY.prScale = Math.max(QUALITY.minScale || 0.55, QUALITY.prScale * 0.82); H.relayout(); warm = 0; } }
+      if (avg > 0.040 && cuts < 3) { cuts++; QUALITY.prScale = Math.max(QUALITY.minScale || 0.55, QUALITY.prScale * 0.82); H.relayout(); warm = 0; }
+      else if (avg < 0.0182 && QUALITY.prScale < 1 && ups < 2) { ups++; QUALITY.prScale = Math.min(1, QUALITY.prScale * 1.12); H.relayout(); warm = 0; } }
   });
 }
 
@@ -655,7 +660,7 @@ const TOPSTAR = (() => { const T = H.THREE, c = document.createElement('canvas')
   outline(0, 0); g.lineWidth = 3.5; g.strokeStyle = '#b9821f'; g.stroke();
   const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4;
   const m = new T.Sprite(new T.SpriteMaterial({ map: tx, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); m.renderOrder = 4;
-  m.position.set(PLAZA.x, 18 * 0.945 + 0.2, PLAZA.z); m.scale.set(2.35, 2.35, 1); return m; })();
+  m.position.set(PLAZA.x, 18 * 0.945 - 0.05, PLAZA.z); m.scale.set(2.3, 2.3, 1); return m; })();
 STN.forEach((s) => { popup(...envPiece(), { x: s.x, z: s.z, scale: 1.8, yaw: 0, res: 1.2 }); s.glow = glowSpr(s.x, 2.9, s.z + 0.6, 5.5); });
 H.onStep((t) => { if (state === 'walk' && nRead >= NSTN && !giftOpened) GIFT.glow.scale.setScalar(7 + 1.2 * Math.sin(t * 3.2)); });
 H.onStep((t) => { if (state !== 'walk') return; for (const s of STN) { const m = s.glow; const near = !s.read && hd(s) < 10; m.scale.setScalar((near ? 6.4 : 5.5) + (near ? 0.7 * Math.sin(t * 4) : 0)); } });

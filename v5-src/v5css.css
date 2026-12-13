@@ -276,3 +276,11 @@ html[lang="en"] #v5Panel .nfLink:not(#_){text-decoration:none !important;color:#
 #sealVeil #musicHint{position:absolute;left:6%;right:6%;top:17%;text-align:center;z-index:4;font:normal 24px/1.5 "Ma Shan Zheng","Klee One","STKaiti","KaiTi",serif;color:#fbe9b6;letter-spacing:.06em;text-shadow:0 0 14px rgba(255,214,120,.55),0 2px 8px #000;pointer-events:none;animation:mhPulse 2.8s ease-in-out infinite;transition:opacity .8s ease}
 #sealVeil.breaking #musicHint,#sealVeil.opening #musicHint{opacity:0!important;animation:none}
 @keyframes mhPulse{0%,100%{opacity:.78}50%{opacity:1}}
+
+/* b40: logo placement */
+#sealVeil #sealLogo{position:absolute;left:50%;bottom:6.5%;transform:translateX(-50%);width:132px;opacity:.62;z-index:3;pointer-events:none;transition:opacity .8s ease}
+#sealLogo svg,#endLogo svg,#aboutLogo svg{display:block;width:100%;height:auto}
+#sealVeil.breaking #sealLogo,#sealVeil.opening #sealLogo{opacity:0}
+#endVeil #endLogo{width:170px;margin:14px auto 2px;opacity:.9}
+#endLogo g{stroke:#2e2230}   /* dark on the pink paper */
+#aboutLogo{width:190px;margin:14px 0 4px}

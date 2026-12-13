@@ -947,7 +947,20 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
       camera.updateMatrixWorld();
     }
     let last = performance.now(), auto = true;
-    renderer.setAnimationLoop((now) => { if (!auto) return; step(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; render(); }); // dt clamped to [0, 50 ms]
+    // heat: the loop does not need 60 fps all the time. Under the letter reader (the 3D is covered) it runs ~15 fps; after 1.5 s of
+    // no input and nothing moving, ~30 fps; any input or movement brings 60 back at once. window.__v5mode tells the others ('' = full speed).
+    const act = { t: performance.now() }, pPos = new THREE.Vector3(), pCam = new THREE.Vector3(); let pZ = 0;
+    for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'touchmove']) window.addEventListener(e, () => { act.t = performance.now(); }, { passive: true, capture: true });
+    renderer.setAnimationLoop((now) => { if (!auto) return;
+      if (document.hidden) { last = now; return; }
+      const rv = document.getElementById('readerVeil'), covered = !!rv && !rv.classList.contains('hidden');
+      // 'moving' = the hero, the camera or the zoom left the spot they had when the last wake happened (the camera's own slow drift stays under the threshold)
+      if (heroPos.distanceToSquared(pPos) > 0.0025 || camera.position.distanceToSquared(pCam) > 0.0625 || Math.abs(QUAL.zt - pZ) > 0.5) { act.t = now; pPos.copy(heroPos); pCam.copy(camera.position); pZ = QUAL.zt; }
+      const sv = document.getElementById('sealVeil'), intro = !window.__booted || (sv && !sv.classList.contains('hidden'));   // loading and the seal screen always run at full speed
+      const idle = now - act.t > 1500, minMs = intro ? 0 : (covered ? 62 : (idle ? 31 : 0));
+      window.__v5mode = minMs ? (covered ? 'covered' : 'idle') : '';
+      if (minMs && now - last < minMs - 2) return;
+      step(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; render(); }); // dt clamped to [0, 50 ms]
     function restart() { // a full reset: hinges flat, the hero back at his start, the camera on its first view
       time = 0; flapEvents.length = 0; for (const h of hinges) h.reset(0);
       for (const c of H.cues) c.done = false;

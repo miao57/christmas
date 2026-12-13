@@ -1,13 +1,17 @@
 window.__SHORT_API = window.__SHORT_API || '@@SHORT_API@@';
-/* anonymous visit counting (GoatCounter): page path only, never the # card data; off on file:// and localhost */
-(function(){ var h=location.hostname; if(!/^https?:$/.test(location.protocol) || /^(localhost|127\.|10\.|192\.168\.|0\.0\.0\.0)/.test(h) || /\.local$/.test(h)){ window.__gc=function(){}; return; }
+/* anonymous visit counting (GoatCounter): page path only, never the # card data; ONLY on the production hosts (off on file://, localhost, test.* and preview addresses). ?from=x -> one event from-x */
+(function(){ var h=location.hostname; if(!/^https?:$/.test(location.protocol) || !/^(cyberromance\.pages\.dev|cyber-romance\.netlify\.app)$/.test(h)){ window.__gc=function(){}; return; }
   window.goatcounter={ no_onload:true }; var s=document.createElement('script'); s.async=true; s.src='https://gc.zgo.at/count.js'; s.setAttribute('data-goatcounter','https://cyberromance.goatcounter.com/count');
-  s.onload=function(){ try{ window.goatcounter.count({ path: location.pathname }); }catch(e){} }; document.head.appendChild(s);
+  s.onload=function(){ try{ window.goatcounter.count({ path: location.pathname }); }catch(e){} try{ var fm=/[?&]from=([^&#]*)/.exec(location.search); var fv=fm?decodeURIComponent(fm[1]).toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,20):''; if(fv) window.goatcounter.count({ path:'from-'+fv, title:'from-'+fv, event:true }); }catch(e){} }; document.head.appendChild(s);
   window.__gc=function(name){ try{ if(window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path:name, title:name, event:true }); }catch(e){} }; })();
+/* logo: pale-gold one-stroke version on the seal screen (very small) and the end sheet; colour version + copyright in the about panel */
+(function(){ var LL=window.__LOGO_LINE; if(!LL) return;
+  var sv=document.getElementById('sealVeil'); if(sv){ var d=document.createElement('div'); d.id='sealLogo'; d.setAttribute('aria-hidden','true'); d.innerHTML=LL; sv.appendChild(d); }
+  var sh=document.querySelector('#endVeil .sheet'); if(sh){ var e=document.createElement('div'); e.id='endLogo'; e.setAttribute('aria-hidden','true'); e.innerHTML=LL; sh.appendChild(e); } })();
 /* ---- constants (edit here) ---- */
 var FEEDBACK_FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLSfQGG93fw0lvc-2KSibttAblKhWj_kwG3ggJpYQWAxi_zza3A/formResponse';   /* paste the Google Form 'prefilled link' base URL here; empty = fall back to mailto */
 var FEEDBACK_ENTRY={cat:'entry.78194230',text:'entry.1650719785',contact:'entry.958262317',info:'entry.1604247235'};  /* the form's long-answer field id, e.g. entry.123456 */
-var CONTACT_EMAIL='cyber.romance66@gmail.com', VERSION_TAG='v5 · 2026-12-11', MAKER_NAME='Cyber Romance';
+var CONTACT_EMAIL='cyber.romance66@gmail.com', VERSION_TAG='v6 · 2026-12-13', MAKER_NAME='Cyber Romance';
 /* tokusho (特定商取引法) notice: add here when the paid edition starts */
 var ERRS=[]; function pushErr(m){ ERRS.push(String(m).slice(0,180)); if(ERRS.length>5) ERRS.shift(); }
 addEventListener('error', function(e){ pushErr((e.message||'error')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno); });
@@ -261,7 +265,7 @@ fbBtn.addEventListener('click', function(){ openFeedback(false); });
 abBtn.addEventListener('click', function(){ openPanel(T('abTitle'), function(b){
   b.appendChild(mkEl('h3',null,T('abMaker'))); b.appendChild(mkEl('p',null,MAKER_NAME));
   b.appendChild(mkEl('h3',null,T('abContact'))); var p=mkEl('p'); var a=mkEl('a',null,CONTACT_EMAIL); a.href='mailto:'+CONTACT_EMAIL; p.appendChild(a); b.appendChild(p);
-  b.appendChild(mkEl('h3',null,T('abPrivH'))); b.appendChild(mkEl('p',null,T('abPriv'))); b.appendChild(mkEl('p','pnote',VERSION_TAG)); }); });
+  b.appendChild(mkEl('h3',null,T('abPrivH'))); b.appendChild(mkEl('p',null,T('abPriv'))); b.appendChild(mkEl('p','pnote',VERSION_TAG)); if(window.__LOGO_FLAT){ var lg=mkEl('div'); lg.id='aboutLogo'; lg.innerHTML=window.__LOGO_FLAT; b.appendChild(lg); } b.appendChild(mkEl('p','pnote','© 2026 Cyber Romance™. All rights reserved.')); }); });
 /* share block at the end of the preview */
 (function(){
   var sh=$('shopLink'), wl=$('wlForm'); if(wl) wl.style.display='none';
@@ -304,10 +308,10 @@ abBtn.addEventListener('click', function(){ openPanel(T('abTitle'), function(b){
     shorten(L, function(u){ SHORT.busy=false; if(u){ SHORT.long=L; SHORT.url=u; SHORT.fail=null; } else SHORT.fail=L; var c=SHORT.cbs; SHORT.cbs=[]; c.forEach(function(f){ f(); }); }); }
   function shareUrl(){ var L=longUrl(); return (SHORT.long===L && SHORT.url) ? SHORT.url : L; }
   var _se=V5.showEnd; V5.showEnd=function(h){ V5.__seen=true; _se.apply(V5, arguments); try{ if(IS_PREVIEW) prefetchShort(); }catch(e){} };
-  function shareTxt(){ return T('shareText'); }
-  var LM={zh:{h:'链接生成好了 ✉',d:'把它发给你想送信的人，TA 打开就能走进这封信。链接 7 天内有效。',cp:'复制链接',cpd:'已复制 ✓',sh:'分享…',edit:'返回修改',again:'再预览一次',hint:'点 LINE / X 会在新页面打开，浏览器若询问是否允许，选“允许”即可。',manual:'自动复制没成功，请长按下面的链接复制。',wx:'链接已复制 ✓ 若分享失败，粘贴到想发送的应用里即可。'},
-    ja:{h:'リンクができました ✉',d:'贈りたい相手に送ってください。開くだけでこの手紙の中へ歩いていけます。リンクの有効期間は7日間です。',cp:'リンクをコピー',cpd:'コピーしました ✓',sh:'共有…',edit:'修正にもどる',again:'もう一度プレビュー',hint:'LINE / X は新しいページで開きます。確認が出たら「許可」を選んでください。',manual:'自動コピーできませんでした。下のリンクを長押ししてコピーしてください。',wx:'リンクをコピーしました ✓ 共有に失敗したら、送りたいアプリに貼り付けて送ってください。'},
-    en:{h:'Your link is ready ✉',d:'Send it to the person you made this for — opening it walks them into the letter. The link works for 7 days.',cp:'Copy link',cpd:'Copied ✓',sh:'Share…',edit:'Back to edit',again:'Preview again',hint:'LINE / X open in a new page. If your browser asks to allow it, choose Allow.',manual:'Auto-copy did not work — press and hold the link below to copy.',wx:'Link copied ✓ If sharing fails, paste it into any app you like.'}}[LANG];
+  function shareTxt(){ return T('shareText')+'\n'+({zh:'1 月 7 日 0 点前可打开',ja:'1月7日0時まで開けます',en:'Opens until Jan 7, 12:00 AM (JST)'}[LANG]||'Opens until Jan 7, 12:00 AM (JST)'); }
+  var LM={zh:{h:'链接生成好了 ✉',d:'把它发给你想送信的人，TA 打开就能走进这封信。链接在 1 月 7 日 0 点前有效。',cp:'复制链接',cpd:'已复制 ✓',sh:'分享…',edit:'返回修改',again:'再预览一次',hint:'点 LINE / X 会在新页面打开，浏览器若询问是否允许，选“允许”即可。',manual:'自动复制没成功，请长按下面的链接复制。',wx:'链接已复制 ✓ 若分享失败，粘贴到想发送的应用里即可。'},
+    ja:{h:'リンクができました ✉',d:'贈りたい相手に送ってください。開くだけでこの手紙の中へ歩いていけます。リンクは1月7日0時まで有効です。',cp:'リンクをコピー',cpd:'コピーしました ✓',sh:'共有…',edit:'修正にもどる',again:'もう一度プレビュー',hint:'LINE / X は新しいページで開きます。確認が出たら「許可」を選んでください。',manual:'自動コピーできませんでした。下のリンクを長押ししてコピーしてください。',wx:'リンクをコピーしました ✓ 共有に失敗したら、送りたいアプリに貼り付けて送ってください。'},
+    en:{h:'Your link is ready ✉',d:'Send it to the person you made this for — opening it walks them into the letter. The link works until Jan 7, 12:00 AM (JST).',cp:'Copy link',cpd:'Copied ✓',sh:'Share…',edit:'Back to edit',again:'Preview again',hint:'LINE / X open in a new page. If your browser asks to allow it, choose Allow.',manual:'Auto-copy did not work — press and hold the link below to copy.',wx:'Link copied ✓ If sharing fails, paste it into any app you like.'}}[LANG];
   function copyText(url, ok, fail){
     function legacy(){ try{ var ta=document.createElement('textarea'); ta.value=url; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-999px;top:0;opacity:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,url.length); var r=document.execCommand('copy'); document.body.removeChild(ta); if(r) ok(); else fail(); }catch(e){ fail(); } }
     if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(url).then(ok, legacy); } else legacy();
@@ -354,12 +358,14 @@ V5.ready=function(){ window.__booted=true; V5.prog(1); setTimeout(function(){ ba
   window.addEventListener('v5short-fail', function(){ try{ showExp(); }catch(e){} });
   if(window.__SHORT && window.__SHORT.failed) return showExp();
   if(!RAWCFG || !RAWCFG.ts || /[#&]p=1/.test(location.hash)) return;
-  if(Date.now()/3600000 - RAWCFG.ts <= 168) return;
+  var nowH=Date.now()/3600000, expH=(window.__V5_CUT && RAWCFG.ts>=window.__V5_CUT) ? window.__V5_EXP : RAWCFG.ts+168; if(nowH <= expH) return;
   showExp(); }catch(e){}
   function showExp(){ if(document.getElementById('v5Expired')) return;
-  var X={zh:['这个链接已过期','链接有效期为 7 天，请重新制作一张。','去制作'],ja:['このリンクは期限切れです','リンクの有効期間は7日間です。もう一度つくってください。','つくる'],en:['This link has expired','Links work for 7 days. Please make a new one.','Make one']}[LANG]||['This link has expired','Links work for 7 days. Please make a new one.','Make one'];
+  var X={zh:['这个链接已经过了有效期','这张贺卡的链接已经过期，没法再打开了。如果你想看，可以问问送你的人再发一次；也可以自己做一张送给重要的人。','自己也做一张'],ja:['このリンクは有効期限が切れました','このカードのリンクは期限が過ぎて、もう開けなくなりました。もう一度見たいときは、送ってくれた方にお願いしてみてください。あなたも、大切な人にカードをつくれます。','自分でも作る'],en:['This link has expired','This card\'s link is no longer open. If you\'d like to see it again, ask the person who sent it. You can also make one of your own for someone you love.','Make my own']}[LANG]||['This link has expired','This card\'s link is no longer open. If you\'d like to see it again, ask the person who sent it. You can also make one of your own for someone you love.','Make my own'];
   window.__expired=true; var o=document.createElement('div'); o.id='v5Expired'; o.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#1d2340;padding:24px';
   o.innerHTML='<div style="max-width:360px;width:100%;box-sizing:border-box;background:#fbf3df;border-radius:6px;padding:28px 22px;text-align:center;color:#4a3424;box-shadow:0 14px 40px rgba(0,0,0,.5)"><h2 style="margin:0 0 12px;font-size:22px;color:#7a2a22"></h2><p style="margin:0 0 20px;line-height:1.7;font-size:15px"></p><button style="font:700 17px/1 sans-serif;padding:12px 28px;border-radius:999px;border:0;background:#b3382d;color:#fff3da;cursor:pointer"></button></div>';
   var q=o.querySelectorAll('h2,p,button'); q[0].textContent=X[0]; q[1].textContent=X[1]; q[2].textContent=X[2];
   q[2].addEventListener('click', function(){ var u=(window.__LURL?window.__LURL(LANG):BASE_URL)+'#make&lang='+LANG; location.replace(u); location.reload(); });
   document.body.appendChild(o); } })();
+/* receiver end page: small note with the link's last day (only for links made by this version or later) */
+(function(){ try{ if(IS_PREVIEW || !RAWCFG || !window.__V5_CUT || !(RAWCFG.ts>=window.__V5_CUT)) return; var sh=document.querySelector('#endVeil .sheet'); if(!sh) return; var p=document.createElement('p'); p.id='endExp'; p.style.cssText='margin:10px 0 0;text-align:center;font-size:12px;opacity:.65;line-height:1.5'; p.textContent=({zh:'这个链接 1 月 7 日 0 点前可打开',ja:'このリンクは1月7日0時まで開けます',en:'This link opens until Jan 7, 12:00 AM (JST)'}[LANG]||'This link opens until Jan 7, 12:00 AM (JST)'); sh.appendChild(p); }catch(e){} })();

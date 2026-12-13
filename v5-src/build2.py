@@ -2,7 +2,9 @@ import os,re,base64,json,subprocess
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 subprocess.run(['python3','-I','build.py'],check=True)
 ROOT='..'
-v4=open(ROOT+'/赛博浪漫-圣诞通用版-v4.html',encoding='utf-8').read().split('\n')
+_v4p=ROOT+'/赛博浪漫-圣诞通用版-v4.html'
+if not __import__('os').path.exists(_v4p): _v4p=ROOT+'/设计稿/赛博浪漫-圣诞通用版-v4.html'   # the frozen v4 may sit in the design folder
+v4=open(_v4p,encoding='utf-8').read().split('\n')
 def lines(a,b): return '\n'.join(v4[a-1:b])
 def b64(path,mime):
     return 'data:%s;base64,%s'%(mime,base64.b64encode(open(path,'rb').read()).decode())
@@ -105,11 +107,14 @@ flow=flow.replace("'#c='+b64e(","'#d='+b64e(")
 SHORT_API=open('short-api.txt',encoding='utf-8').read().strip() if __import__('os').path.exists('short-api.txt') else ''   # Cloudflare Worker URL (empty: long links only, nothing is ever uploaded)
 flow=flow.replace("'@@SHORT_API@@'",json.dumps(SHORT_API))
 assert flow.count('window.__SHORT_API = window.__SHORT_API')==1
-flow=flow.replace('window.__SHORT_API = window.__SHORT_API',"window.__BUILD='b35-musichint'; window.__SHORT_API = window.__SHORT_API")
+import time as _t, calendar as _c
+_cut=int(_t.time()//3600); _exp=_c.timegm((2027,1,6,15,0,0))//3600   # 2027-01-07 00:00 JST
+_lg=lambda p: __import__('json').dumps(open(p,encoding='utf-8').read().strip())
+flow=flow.replace('window.__SHORT_API = window.__SHORT_API',"window.__BUILD='b42-logo3'; window.__V5_CUT=%d; window.__V5_EXP=%d; window.__LOGO_LINE=%s; window.__LOGO_FLAT=%s; window.__SHORT_API = window.__SHORT_API"%(_cut,_exp,_lg('logo-full-line.svg'),_lg('logo-full-flat.svg')))
 if SHORT_API:
-    flow=flow.replace("カードの内容は共有リンクの中にだけ存在し、サーバーにはアップロードされません。当方は内容を保存しません。","カードの内容は、あなたのブラウザで暗号化されてから保存されます。サーバーには読めない暗号文だけが7日間保管され、その後自動で削除されます。復号の鍵はリンクの # より後ろにだけあり、サーバーには送られません。リンク全体を知っている人は内容を見られます。短いリンクが使えないときは、内容を長いリンクの中に入れます。")
-    flow=flow.replace("贺卡的内容只存在分享链接里，不会上传到服务器，我们也不保存你的内容。","贺卡内容在你的浏览器里加密后才生成短链接：服务器只保存无法读取的密文，7 天后自动删除；解密密钥只在链接里（# 之后），不会发给服务器；拿到完整链接的人可以看到内容。短链接不可用时，内容会直接放在长链接里。")
-    flow=flow.replace("Your card lives only inside the share link. It is never uploaded to a server and we do not keep it.","Your card is encrypted in your browser before a short link is made. The server keeps only unreadable ciphertext for 7 days, then deletes it. The key lives only in the link, after the #, and is never sent to the server. Anyone with the full link can read the card. If the short link is unavailable, the content goes inside a long link instead.")
+    flow=flow.replace("カードの内容は共有リンクの中にだけ存在し、サーバーにはアップロードされません。当方は内容を保存しません。","カードの内容は、あなたのブラウザで暗号化されてから保存されます。サーバーには読めない暗号文だけが1月7日0時まで保管され、その後自動で削除されます。復号の鍵はリンクの # より後ろにだけあり、サーバーには送られません。リンク全体を知っている人は内容を見られます。短いリンクが使えないときは、内容を長いリンクの中に入れます。")
+    flow=flow.replace("贺卡的内容只存在分享链接里，不会上传到服务器，我们也不保存你的内容。","贺卡内容在你的浏览器里加密后才生成短链接：服务器只保存无法读取的密文，到 1 月 7 日 0 点前保留，之后自动删除；解密密钥只在链接里（# 之后），不会发给服务器；拿到完整链接的人可以看到内容。短链接不可用时，内容会直接放在长链接里。")
+    flow=flow.replace("Your card lives only inside the share link. It is never uploaded to a server and we do not keep it.","Your card is encrypted in your browser before a short link is made. The server keeps only unreadable ciphertext until Jan 7, 12:00 AM (JST), then deletes it. The key lives only in the link, after the #, and is never sent to the server. Anyone with the full link can read the card. If the short link is unavailable, the content goes inside a long link instead.")
     assert 'never sent to the server' in flow and '暗号化されてから' in flow and '加密后才生成' in flow
 assert flow.count("var url=BASE_URL+'#d='+b64e(read())")==1
 flow=flow.replace("var url=BASE_URL+'#d='+b64e(read())","var url=(window.__LURL?window.__LURL(LANG)+(/^https?:$/.test(location.protocol)?'?v=2':''):BASE_URL)+'#d='+b64e(read())")

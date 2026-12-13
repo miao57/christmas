@@ -3,9 +3,11 @@
 // Stores only ciphertext made in the visitor's browser (AES-GCM). The key never reaches this server.
 const ALLOW_ORIGINS = ['https://cyberromance.pages.dev', 'https://cyber-romance.netlify.app'];   // the site (new and old address)
 // previews of the new site (https://<hash>.cyberromance.pages.dev) and localhost for local tests are allowed too
-const isAllowed = (o) => ALLOW_ORIGINS.includes(o) || /^https:\/\/[a-z0-9]+\.cyberromance\.pages\.dev$/.test(o) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+const isAllowed = (o) => ALLOW_ORIGINS.includes(o) || /^https:\/\/[a-z0-9-]+\.cyberromance\.pages\.dev$/.test(o) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
 const MAX_BYTES = 8192;            // max ciphertext text size
-const TTL_SECONDS = 7 * 24 * 3600; // 7 days, then KV deletes it
+const TTL_SECONDS = 7 * 24 * 3600; // minimum life: 7 days
+const EXPIRE_AT_MS = Date.UTC(2027, 0, 6, 15, 0, 0); // Christmas edition: links stay readable until 2027-01-07 00:00 JST, then KV deletes them
+const ttlNow = () => Math.max(TTL_SECONDS, Math.floor((EXPIRE_AT_MS - Date.now()) / 1000));
 const PER_MIN = 6;                 // best-effort writes per IP per minute (per Worker instance)
 const hits = new Map();
 
@@ -50,7 +52,7 @@ export default {
       if (!body || body.length > MAX_BYTES || !/^[A-Za-z0-9_-]+$/.test(body)) return send('{"error":"bad body"}', 400);
       let id = newId();
       if ((await env.CARDS.get(id)) !== null) id = newId();
-      await env.CARDS.put(id, body, { expirationTtl: TTL_SECONDS });
+      await env.CARDS.put(id, body, { expirationTtl: ttlNow() });
       return send(JSON.stringify({ id }));
     }
     return send('{"error":"not found"}', 404);
