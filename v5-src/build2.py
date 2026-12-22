@@ -159,7 +159,7 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(try
 '''
 assert 'Klee+One:wght@600' in html
 html=html.replace('Klee+One:wght@600','Klee+One:wght@400;600&family=LXGW+WenKai+TC:wght@400;700&family=Nunito:wght@500;700&family=Lora:wght@400;500;600;700&family=Playfair+Display:wght@600;700')
-for _a,_b in [("mkH:'光るクリスマスカードをつくろう'","mkH:'言葉を、小さな町に届けよう'"),("mkH:'做一张会发光的圣诞卡'","mkH:'把想说的话，送到小小的小镇'"),("<h1>做一张会发光的圣诞卡</h1>","<h1>把想说的话，送到小小的小镇</h1>"),("mkH:'Make a card that glows'","mkH:'Send your words to a tiny town'"),('免费版：文字定制 · 照片定制版即将上线','文字定制 · 新主题计划中'),('無料版：文字のカスタマイズ · 写真入りプランは近日公開','文字のカスタマイズ · 新テーマは計画中')]:
+for _a,_b in [("mkH:'光るクリスマスカードをつくろう'","mkH:'クリスマスカードをつくる'"),("mkH:'做一张会发光的圣诞卡'","mkH:'把想说的话，送到小小的小镇'"),("<h1>做一张会发光的圣诞卡</h1>","<h1>把想说的话，送到小小的小镇</h1>"),("mkH:'Make a card that glows'","mkH:'Send your words to a tiny town'"),('免费版：文字定制 · 照片定制版即将上线','文字定制 · 新主题计划中'),('無料版：文字のカスタマイズ · 写真入りプランは近日公開','文字のカスタマイズ · 新テーマは計画中')]:
     html=html.replace(_a,_b)
 import re as _re
 html=_re.sub(r"Free: personalised text · Photo edition[^']*","Personalised text · New themes are planned",html)

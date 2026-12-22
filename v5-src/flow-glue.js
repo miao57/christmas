@@ -1,9 +1,10 @@
 window.__SHORT_API = window.__SHORT_API || '@@SHORT_API@@';
 /* anonymous visit counting (GoatCounter): page path only, never the # card data; ONLY on the production hosts (off on file://, localhost, test.* and preview addresses). ?from=x -> one event from-x */
 (function(){ var h=location.hostname; if(!/^https?:$/.test(location.protocol) || !/^(cyberromance\.pages\.dev|cyber-romance\.netlify\.app)$/.test(h)){ window.__gc=function(){}; return; }
+  try{if(/[?&]dev=1/.test(location.search))localStorage.setItem("cr_dev","1");if(/[?&]dev=0/.test(location.search))localStorage.removeItem("cr_dev");var fm0=/[?&]from=([^&#]*)/.exec(location.search);if(fm0){var fv0=decodeURIComponent(fm0[1]).toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,20);if(fv0)sessionStorage.setItem("cr_from",fv0)}if(localStorage.getItem("cr_dev")==="1"){window.__gc=function(){};return}}catch(e){}
   window.goatcounter={ no_onload:true }; var s=document.createElement('script'); s.async=true; s.src='https://gc.zgo.at/count.js'; s.setAttribute('data-goatcounter','https://cyberromance.goatcounter.com/count');
-  s.onload=function(){ try{ window.goatcounter.count({ path: location.pathname }); }catch(e){} try{ var fm=/[?&]from=([^&#]*)/.exec(location.search); var fv=fm?decodeURIComponent(fm[1]).toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,20):''; if(fv) window.goatcounter.count({ path:'from-'+fv, title:'from-'+fv, event:true }); }catch(e){} }; document.head.appendChild(s);
-  window.__gc=function(name){ try{ if(window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path:name, title:name, event:true }); }catch(e){} }; })();
+  s.onload=function(){ try{ window.goatcounter.count({ path: location.pathname.replace(/\/c\/[A-Za-z0-9]+\/?$/,"/c") }); }catch(e){} try{ var fm=/[?&]from=([^&#]*)/.exec(location.search); var fv=fm?decodeURIComponent(fm[1]).toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,20):''; if(fv) window.goatcounter.count({ path:'from-'+fv, title:'from-'+fv, event:true }); }catch(e){} }; document.head.appendChild(s);
+  window.__gc=function(c){try{var g=window.goatcounter;if(g&&g.count){g.count({path:c,title:c,event:true});var f=sessionStorage.getItem('cr_from');if(f&&/^(enter-click|create-start|create-link|share-click|recv-open|walk-finish)$/.test(c))g.count({path:'f-'+f+'/'+c,title:'f-'+f+'/'+c,event:true})}}catch(e){}}; })();
 /* logo: pale-gold one-stroke version on the seal screen (very small) and the end sheet; colour version + copyright in the about panel */
 (function(){ var LL=window.__LOGO_LINE; if(!LL) return;
   var sv=document.getElementById('sealVeil'); if(sv){ var d=document.createElement('div'); d.id='sealLogo'; d.setAttribute('aria-hidden','true'); d.innerHTML=LL; sv.appendChild(d); }
@@ -191,7 +192,7 @@ hot.addEventListener('pointerdown', sealDown); hot.addEventListener('pointerup',
   if(p>=1){ sealHold.on=false; breakSeal(); }
 })();
 function breakSeal(){
-  if(sealHold.broken) return; sealHold.broken=true; pic.style.transform='';
+  if(sealHold.broken) return; sealHold.broken=true; try{ if(window.__gc) window.__gc('enter-click'); }catch(e){} pic.style.transform='';
   if(navigator.vibrate) navigator.vibrate([30,40,60]);
   AudioSys.shatter(); AudioSys.paper(true); AudioSys.setStage(1);
   var r=hot.getBoundingClientRect(); goldBurst(r.left+r.width/2, r.top+r.height/2);
